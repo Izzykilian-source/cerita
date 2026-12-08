@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+@layer base {
+  :root,
+  :root[data-theme="siang"] {
+    --desk: #ebe3d4;
+    --paper: #fcf8f0;
+    --paper-hover: #f4ede0;
+    --ink: #24211d;
+    --muted: #686055;
+    --faint: #92897c;
+    --rule: #e2d9c8;
+    --rule-strong: #c5b9a4;
+    --accent: #8f3d2e;
+    --accent-soft: #f2e2dc;
+    --highlight: #f7ebca;
+    --shadow-sheet:
+      -3px 0 0 rgba(36, 33, 29, 0.03),
+      0 1px 2px rgba(36, 33, 29, 0.06),
+      0 12px 30px rgba(36, 33, 29, 0.06);
+  }
+
+  :root[data-theme="senja"] {
+    --desk: #e0d0b2;
+    --paper: #f5ead4;
+    --paper-hover: #ecdec1;
+    --ink: #31261b;
+    --muted: #6d5c49;
+    --faint: #94806a;
+    --rule: #d5c3a4;
+    --rule-strong: #b79f7b;
+    --accent: #7d3622;
+    --accent-soft: #ebd6c5;
+    --highlight: #e5d2a9;
+    --shadow-sheet:
+      -3px 0 0 rgba(49, 38, 27, 0.04),
+      0 1px 2px rgba(49, 38, 27, 0.07),
+      0 12px 30px rgba(49, 38, 27, 0.07);
+  }
+
+  :root[data-theme="malam"] {
+    --desk: #121315;
+    --paper: #1c1e21;
+    --paper-hover: #24272c;
+    --ink: #ddd6c9;
+    --muted: #989185;
+    --faint: #706a61;
+    --rule: #2d3036;
+    --rule-strong: #434952;
+    --accent: #d4836a;
+    --accent-soft: #2e2421;
+    --highlight: #272d26;
+    --shadow-sheet:
+      -3px 0 0 rgba(0, 0, 0, 0.25),
+      0 2px 4px rgba(0, 0, 0, 0.35),
+      0 14px 34px rgba(0, 0, 0, 0.3);
+  }
+
+  :root {
+    --reader-fs: 19px;
+    --reader-lh: 1.88;
+    --reader-font: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  }
+
+  :root[data-font="bulat"] {
+    --reader-font: "Nunito", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  :root[data-spacing="lega"] {
+    --reader-lh: 2.15;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  @media (min-width: 640px) {
+    body {
+      background-color: var(--desk);
+    }
+  }
+}
+
+@layer components {
+  .font-book {
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  }
+
+  .paper-sheet {
+    background-color: var(--paper);
+    transition: background-color 220ms ease, border-color 220ms ease;
+  }
+
+  @media (min-width: 640px) {
+    .paper-sheet {
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--rule-strong);
+      box-shadow: var(--shadow-sheet);
+    }
+  }
+
+  .floating-card {
+    background-color: var(--paper);
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--shadow-sheet);
+  }
+
+  .toc-row {
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 140ms ease;
+  }
+
+  .toc-row:hover {
+    background-color: var(--paper-hover);
+  }
+
+  .genre-chip {
+    color: var(--muted);
+    background-color: transparent;
+    border: 1px solid transparent;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .genre-chip:hover {
+    color: var(--ink);
+    background-color: var(--paper-hover);
+  }
+
+  .genre-chip.is-active {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    font-weight: 600;
+  }
+
+  .book-btn {
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    background-color: transparent;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .book-btn:hover {
+    background-color: var(--paper-hover);
+    border-color: var(--ink);
+  }
+
+  .book-btn.is-active {
+    background-color: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .swatch-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    border: 1px solid var(--rule-strong);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+
+  .swatch-dot:hover {
+    transform: scale(1.08);
+  }
+
+  .swatch-dot.is-active {
+    box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--accent);
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reader-body {
+    font-family: var(--reader-font);
+    font-size: var(--reader-fs);
+    line-height: var(--reader-lh);
+    transition: font-size 150ms ease, line-height: 150ms ease;
+  }
+
+  .story-first::first-letter {
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    float: left;
+    font-size: 2.75em;
+    line-height: 0.86;
+    padding-right: 0.14em;
+    padding-top: 0.06em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .story-para {
+    border-radius: 6px;
+    padding: 4px 8px;
+    margin-left: -8px;
+    margin-right: -8px;
+    transition: background-color 160ms ease;
+  }
+
+  .guide-on .story-para {
+    cursor: pointer;
+  }
+
+  .guide-on .story-para:hover {
+    background-color: color-mix(in srgb, var(--highlight) 55%, transparent);
+  }
+
+  .guide-on .story-para.is-focused {
+    background-color: var(--highlight);
+  }
+}
+
+@keyframes pageTurn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page {
+  animation: pageTurn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

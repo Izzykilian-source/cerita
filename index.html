@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="siang" data-font="buku" data-spacing="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rumah Cerita — Kumpulan Dongeng &amp; Cerpen</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--ink)]">
+
+  <!-- Garis kemajuan baca tipis di paling atas -->
+  <div id="progressWrap" class="hidden fixed top-0 left-0 right-0 z-50 h-[2px] bg-transparent pointer-events-none">
+    <div id="progressBar" class="h-full bg-[var(--accent)] transition-[width] duration-100 ease-out" style="width:0%"></div>
+  </div>
+
+  <!-- HALAMAN DAFTAR ISI / PERPUSTAKAAN -->
+  <div id="libraryView" class="max-w-3xl mx-auto sm:px-6 sm:py-10">
+    <div class="paper-sheet sm:rounded-sm relative px-4 sm:px-11 pt-5 sm:pt-11 pb-12">
+
+      <!-- Pita pembatas buku kecil di sisi kanan atas (desktop) -->
+      <div class="hidden sm:block absolute top-0 right-10 w-5 h-8 bg-[var(--accent)]" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);" aria-hidden="true"></div>
+
+      <!-- Kepala Halaman -->
+      <header class="pb-5 border-b border-[var(--rule)] relative">
+        <div class="flex items-center justify-between gap-3 text-[11px] sm:text-xs text-[var(--muted)] mb-3.5 sm:mb-5">
+          <span id="collectionMeta" class="tracking-wide uppercase">150 Cerita</span>
+          <button id="libThemeBtn" type="button" class="hover:text-[var(--ink)] underline underline-offset-4 decoration-[var(--rule-strong)] cursor-pointer shrink-0" aria-label="Ganti kertas baca">
+            Kertas: <span id="libThemeLabel" class="font-medium text-[var(--ink)]">Siang</span>
+          </button>
+        </div>
+
+        <div class="flex items-end justify-between gap-6">
+          <div>
+            <h1 class="font-book text-[1.75rem] sm:text-4xl font-bold tracking-tight leading-tight text-[var(--ink)]">Rumah Cerita</h1>
+            <p class="font-book italic text-sm sm:text-base text-[var(--muted)] mt-1 leading-snug">Cerita-cerita pendek untuk dibaca sendiri atau dibacakan sebelum tidur.</p>
+          </div>
+          <!-- Ilustrasi garis tinta sederhana: perahu kertas & bulan sabit -->
+          <svg class="w-14 h-12 shrink-0 text-[var(--accent)]/80 hidden sm:block" viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M46 10a7 7 0 1 0 6 10 5.5 5.5 0 0 1-6-10Z"/>
+            <path d="M10 34h40l-6 9H16l-6-9Z"/>
+            <path d="M30 14v20"/>
+            <path d="M30 14l14 20H16l14-20Z"/>
+            <path d="M6 47c5-2 10 2 15 0s10 2 15 0 10 2 15 0"/>
+          </svg>
+        </div>
+
+        <!-- Garis progres baca koleksi di dasar header -->
+        <div class="absolute left-0 right-0 -bottom-px h-[2px] bg-transparent overflow-hidden">
+          <div id="libProgressLine" class="h-full bg-[var(--accent)] transition-[width] duration-300" style="width:0%"></div>
+        </div>
+      </header>
+
+      <!-- Lanjutkan Membaca / Sorotan Cerita -->
+      <section id="spotlightBox" class="mt-4 sm:mt-6"></section>
+
+      <!-- Pencarian + Tombol Cerita Acak (sejajar rapi di mobile & desktop) -->
+      <div class="mt-4 sm:mt-6 flex items-center gap-2.5">
+        <div class="relative flex-1 min-w-0">
+          <input id="searchInput" type="search" placeholder="Cari judul, hewan, atau kata..." aria-label="Cari cerita"
+            class="w-full bg-transparent border-b border-[var(--rule-strong)] focus:border-[var(--ink)] py-2 pr-7 text-sm sm:text-base text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none transition-colors">
+          <button id="clearSearch" type="button" class="hidden absolute right-0.5 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--ink)] text-base px-1.5 cursor-pointer" aria-label="Hapus pencarian">&times;</button>
+        </div>
+        <button id="surpriseBtn" type="button" class="book-btn px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-sm shrink-0 cursor-pointer whitespace-nowrap">
+          Cerita Acak
+        </button>
+      </div>
+
+      <!-- Bar Genre 1 Baris (bisa digeser mulus di mobile, wrap rapi di desktop) -->
+      <nav aria-label="Genre cerita" class="mt-4 sm:mt-5 border-b border-[var(--rule)] pb-2.5">
+        <div id="catBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+      </nav>
+
+      <!-- Baris Info + Filter Status Ringkas -->
+      <div class="flex items-center justify-between gap-2 mt-3 mb-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="resultInfo" class="text-xs text-[var(--faint)] truncate"></span>
+          <button id="inlineResetBtn" type="button" class="hidden text-xs text-[var(--accent)] hover:underline underline-offset-4 cursor-pointer shrink-0">Reset</button>
+        </div>
+        <label class="flex items-center gap-1 text-xs text-[var(--muted)] shrink-0">
+          <span class="sr-only">Filter status baca</span>
+          <select id="statusSelect" class="bg-transparent text-xs text-[var(--ink)] font-medium py-1 pr-1 focus:outline-none cursor-pointer border-b border-transparent focus:border-[var(--rule-strong)]">
+            <option value="all">Semua status</option>
+            <option value="unread">Belum dibaca</option>
+            <option value="fav">Tersimpan</option>
+            <option value="quick">Singkat (3 mnt)</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Daftar Isi Cerita -->
+      <main>
+        <div id="storyList"></div>
+
+        <div id="emptyState" class="hidden py-12 text-center">
+          <p class="font-book text-lg text-[var(--ink)]">Belum ada cerita yang cocok dengan pencarian itu.</p>
+          <p class="text-sm text-[var(--muted)] mt-1">Coba kata lain atau lihat semua isi buku.</p>
+          <button id="resetFilterBtn" type="button" class="book-btn px-4 py-1.5 text-sm rounded-sm mt-4 cursor-pointer">Tampilkan Semua</button>
+        </div>
+
+        <div id="loadMoreWrap" class="hidden mt-7 flex flex-wrap items-center justify-center gap-4 text-sm">
+          <button id="loadMoreBtn" type="button" class="book-btn px-4 py-2 rounded-sm font-medium cursor-pointer"></button>
+          <button id="showAllBtn" type="button" class="text-[var(--muted)] hover:text-[var(--ink)] underline underline-offset-4 cursor-pointer">Lihat seluruh daftar</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Tombol kembali ke atas untuk daftar panjang -->
+    <button id="scrollTopBtn" type="button" class="hidden fixed bottom-5 right-4 sm:right-6 z-30 floating-card rounded-sm px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer" aria-label="Kembali ke atas">
+      &uarr; Ke atas
+    </button>
+  </div>
+
+  <!-- HALAMAN BACA CERITA -->
+  <div id="readerView" class="hidden min-h-screen pb-14">
+
+    <!-- Bar Atas Sederhana & Tenang -->
+    <div class="sticky top-0 z-40 border-b border-[var(--rule)] bg-[var(--paper)]/95 sm:bg-[var(--desk)]/95 backdrop-blur-sm">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2">
+        <button id="backBtn" type="button" class="text-xs sm:text-sm text-[var(--muted)] hover:text-[var(--ink)] flex items-center gap-1 cursor-pointer shrink-0 py-1">
+          <span aria-hidden="true">&larr;</span>
+          <span>Daftar</span>
+        </button>
+
+        <span id="toolbarTitle" class="font-book text-xs sm:text-sm text-[var(--muted)] truncate max-w-[140px] sm:max-w-[260px]"></span>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 relative">
+          <!-- Pilihan cepat warna kertas 1-klik (tampil di sm+ dan di dalam Aa) -->
+          <div class="hidden sm:flex items-center gap-1.5 pr-1.5 border-r border-[var(--rule-strong)]" role="group" aria-label="Pilih warna kertas cepat">
+            <button type="button" data-pick-theme="siang" class="swatch-dot bg-[#fcf8f0] cursor-pointer" title="Kertas Siang" aria-label="Kertas Siang"></button>
+            <button type="button" data-pick-theme="senja" class="swatch-dot bg-[#f5ead4] cursor-pointer" title="Kertas Senja" aria-label="Kertas Senja"></button>
+            <button type="button" data-pick-theme="malam" class="swatch-dot bg-[#1c1e21] cursor-pointer" title="Kertas Malam" aria-label="Kertas Malam"></button>
+          </div>
+
+          <button id="favBtn" type="button" class="p-1.5 text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer flex items-center gap-1 text-xs" aria-label="Simpan pembatas buku">
+            <span id="favIcon" aria-hidden="true"></span>
+            <span id="favText" class="hidden md:inline">Simpan</span>
+          </button>
+
+          <button id="settingsBtn" type="button" class="book-btn rounded-sm px-2.5 py-1 text-xs sm:text-sm font-book font-semibold cursor-pointer" aria-expanded="false" aria-controls="settingsPopover" aria-label="Pengaturan tampilan baca">
+            Aa
+          </button>
+
+          <!-- Popover Setelan Baca -->
+          <div id="settingsPopover" class="hidden absolute right-0 top-10 w-[min(17.5rem,calc(100vw-1.5rem))] floating-card rounded-sm p-4 z-50 text-sm">
+            <div class="space-y-4">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">Warna Kertas</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-pick-theme="siang" class="theme-pick py-1.5 px-2 text-xs border border-[var(--rule-strong)] rounded-sm bg-[#fcf8f0] text-[#24211d] cursor-pointer">Siang</button>
+                  <button type="button" data-pick-theme="senja" class="theme-pick py-1.5 px-2 text-xs border border-[var(--rule-strong)] rounded-sm bg-[#f5ead4] text-[#31261b] cursor-pointer">Senja</button>
+                  <button type="button" data-pick-theme="malam" class="theme-pick py-1.5 px-2 text-xs border border-[var(--rule-strong)] rounded-sm bg-[#1c1e21] text-[#ddd6c9] cursor-pointer">Malam</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">
+                  <span>Ukuran Huruf</span>
+                  <span id="fsLabel" class="tabular-nums text-[var(--ink)]">19px</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="minusBtn" type="button" class="book-btn py-1.5 rounded-sm text-xs font-medium cursor-pointer" aria-label="Kecilkan huruf">A- Lebih Kecil</button>
+                  <button id="plusBtn" type="button" class="book-btn py-1.5 rounded-sm text-xs font-medium cursor-pointer" aria-label="Besarkan huruf">A+ Lebih Besar</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">Gaya Huruf</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="fontBukuBtn" type="button" class="book-btn py-1.5 rounded-sm text-xs font-book cursor-pointer">Buku (Serif)</button>
+                  <button id="fontBulatBtn" type="button" class="book-btn py-1.5 rounded-sm text-xs cursor-pointer">Bulat (Jelas)</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">Jarak Baris</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="spaceNormalBtn" type="button" class="book-btn py-1.5 rounded-sm text-xs cursor-pointer">Normal</button>
+                  <button id="spaceLegaBtn" type="button" class="book-btn py-1.5 rounded-sm text-xs cursor-pointer">Lega</button>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-[var(--rule)] flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-[var(--ink)]">Penunjuk Baris</div>
+                  <div class="text-[11px] text-[var(--muted)]">Sorot paragraf agar fokus</div>
+                </div>
+                <button id="guideBtn" type="button" class="book-btn px-2.5 py-1 rounded-sm text-xs cursor-pointer shrink-0">Mati</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lembar Halaman Buku -->
+    <main class="max-w-3xl mx-auto sm:px-6 sm:pt-8">
+      <div class="paper-sheet sm:rounded-sm px-5 sm:px-14 pt-7 pb-10 sm:py-12">
+        <article id="articleBody" class="max-w-[62ch] mx-auto">
+          <!-- Diisi dinamis oleh app.js -->
+        </article>
+
+        <!-- Navigasi Halaman Sebelumnya & Berikutnya -->
+        <nav aria-label="Navigasi cerita" class="max-w-[62ch] mx-auto mt-10 pt-6 border-t border-[var(--rule)] flex items-start justify-between gap-4 sm:gap-6">
+          <button id="prevBtn" type="button" class="text-left group cursor-pointer max-w-[47%]">
+            <span id="prevLabel" class="block text-[11px] uppercase tracking-wider text-[var(--faint)]">&larr; Sebelumnya</span>
+            <span id="prevTitle" class="font-book text-sm text-[var(--ink)] group-hover:text-[var(--accent)] underline-offset-4 group-hover:underline line-clamp-1 mt-0.5"></span>
+          </button>
+          <button id="nextBtn" type="button" class="text-right group cursor-pointer max-w-[47%]">
+            <span id="nextLabel" class="block text-[11px] uppercase tracking-wider text-[var(--faint)]">Berikutnya &rarr;</span>
+            <span id="nextTitle" class="font-book text-sm text-[var(--ink)] group-hover:text-[var(--accent)] underline-offset-4 group-hover:underline line-clamp-1 mt-0.5"></span>
+          </button>
+        </nav>
+      </div>
+    </main>
+
+    <!-- Kontrol Penunjuk Baris Mengambang -->
+    <div id="guideStepper" class="hidden fixed bottom-4 right-4 sm:bottom-5 sm:right-6 z-30 floating-card rounded-sm px-2.5 py-1.5 flex items-center gap-1.5 text-xs">
+      <span class="text-[var(--muted)] pr-1 hidden sm:inline">Baris</span>
+      <button id="guideUpBtn" type="button" class="book-btn px-2.5 py-1 rounded-sm cursor-pointer" aria-label="Paragraf sebelumnya">&uarr;</button>
+      <span id="guidePosLabel" class="tabular-nums text-[var(--muted)] px-1">1/6</span>
+      <button id="guideDownBtn" type="button" class="book-btn px-2.5 py-1 rounded-sm cursor-pointer" aria-label="Paragraf berikutnya">&darr;</button>
+      <button id="guideCloseBtn" type="button" class="text-[var(--muted)] hover:text-[var(--ink)] pl-1.5 pr-0.5 cursor-pointer text-sm" aria-label="Matikan penunjuk baris">&times;</button>
+    </div>
+  </div>
+
+  <script src="js/stories.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
